@@ -9,7 +9,7 @@ import './App.css'
 function App() {
   //MAP STATE
   const [aprs, setAprs] = useState([])
-  const center = [36.1627, -86.7816];
+  const [center, setCenter] = useState();
   //TEAM STATE
   const [newMember, setNewMember] = useState("");
   const [team, setTeam] = useState([]);
@@ -34,6 +34,16 @@ function App() {
   const [line, setLine] = useState([]);
   const [draw, setDraw] = useState(false);
   const [distance, setDistance] = useState()
+  const [circle, setCircle] = useState([]);
+
+  useEffect(() => {
+    if (!fAprs) return;
+     const newCircles = fAprs.map(each => [
+    each.info.event.data.latitude,
+    each.info.event.data.longitude
+     ]);
+    setCircle(newCircles)
+  }, [team])
 
 
     function getDistanceMiles(lat1, lon1, lat2, lon2) {
@@ -52,10 +62,6 @@ function App() {
 
       setDistance(Math.floor(R * c))
     }
-
-
-
-
 
 
   useEffect(() => {
@@ -127,9 +133,23 @@ function App() {
     setDistance()
   }
 
+  function handleCenter(call) {
+    for (let each of fAprs) {
+      if (each.info.event.from.call == call) {
+        setCenter([each.info.event.data.latitude, each.info.event.data.longitude])
+      }
+    }
+  }
+
+  function handleResetCenter() {
+    setCenter()
+  }
+
+
   return (
      <div className="app-layout">
-      <Map info={info} center={center} line={line} setLine={setLine} draw={draw} />
+      <Map info={info} center={center} line={line} setLine={setLine} draw={draw} circle={circle} team={team} handleCenter={handleCenter} />
+
       <div className="sidebar">
          <div>
         <input type="text" placeholder="Add team member..." value={newMember} onChange={(e) =>setNewMember(e.target.value) } />
@@ -142,18 +162,15 @@ function App() {
               <h6>{draw.toString()}</h6>
               <button onClick={() => getDistanceMiles(line[0][0], line[0][1], line[1][0], line[1][1])} >Measure</button>
               <h6>{distance && `${distance} Miles`}</h6>
-              <button onClick={()=> handleErase()} >Erase</button>
+              <button onClick={() => handleErase()} >Erase</button>
+              <button onClick={handleResetCenter} >Unfocus</button>
             </div>
           </div>
           <button onClick={handleFilter} >Show Team</button>
-        <ul>
-          <h1>Team</h1>
-          {team.map(individual => (
-            <li key={individual.id}>{individual.name}</li>
-          ))}
-        </ul>
+
     </div>
       </div>
+
     </div>
   )
 }
