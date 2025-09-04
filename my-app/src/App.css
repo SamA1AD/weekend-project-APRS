@@ -24,13 +24,45 @@ html, body, #root {
 
 /* Sidebar styling */
 .sidebar {
-  background-color: #f0f0f0;
+  display:flex;
+  flex-direction: column;
+  background-color: #726f6fc5;
   border-left: 2px solid #222;
   color: #111;
   padding: 1rem;
   overflow-y: auto; /* scroll inside only */
   box-sizing: border-box;
 }
+
+.bounds{
+  display: flex;
+  flex-direction: row;
+  margin-top: 15px;
+  padding: 5px;
+  border-bottom: 5px solid rgb(255, 253, 253);
+}
+
+.draw{
+  display:flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 15px;
+  padding: 5px;
+ border-bottom: 5px solid rgb(255, 253, 253);}
+
+.measure{
+  font-size: 15px;
+}
+.check{
+  font-size: 15px
+}
+
+.show-team{
+  display:flex;
+  flex-direction: row;
+  margin-top: 15px;
+  padding: 5px;
+ border-bottom: 5px solid rgb(255, 253, 253);}
 
 /* Optional: nicer scrollbars */
 .sidebar::-webkit-scrollbar {

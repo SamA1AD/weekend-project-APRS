@@ -1,17 +1,17 @@
-const express = require('express');
+const express = require("express");
 const { createServer } = require("http");
 const aprs = require("aprs-parser");
 const app = express();
 const port = 8080;
 const cors = require("cors");
 app.use(cors());
-const knex = require('knex')(require('./knexfile.js')['development']);
+const knex = require("knex")(require("./knexfile.js")["development"]);
 app.use(express.json());
-const getOrCreateCallsign = require("./getOrCreateCallsign.js")
+const getOrCreateCallsign = require("./getOrCreateCallsign.js");
 
 //aprs parsing
 const { APRSISConnector, APRSParser } = aprs;
-const conn   = new APRSISConnector();
+const conn = new APRSISConnector();
 const parser = new APRSParser();
 //front end comms
 const httpServer = createServer(app);
@@ -21,33 +21,40 @@ const io = new Server(httpServer, {
     origin: ["http://127.0.0.1:5173", "http://localhost:5173"],
     methods: ["GET", "POST"],
   },
-})
+});
+// [36.1, -86.9] = SW corner
 
-const CALLSIGN = 'WSDP870';
-const PASSCODE = '26838';           //pass code for firehose....i dont think this is needed
-const FILTER   = 'r/36°39/-87°23/20';
+// [36.3, -86.7] = NE corner
+const CALLSIGN = "WSDP870";
+const PASSCODE = "26838"; //pass code for firehose....i dont think this is needed
+const FILTER = "r/36°39/-87°23/20";
+let coord = [
+  [35.65729624809628, -89.67041015625001],
+  [37.43997405227057, -85.55603027343751]
+]
+app.post("/variable", (req, res) => {
+  coord = req.body;
+  console.log(coord)
+  res.send({ success: true, value: coord });
+});
 
 
 //connecting to aprs firehose
 conn.connect();
 
-conn.on('aprs', async(event) => {
-
+conn.on("aprs", async (event) => {
   if (event.data && "latitude" in event.data && "longitude" in event.data) {
     let lat = event.data.latitude;
     let lon = event.data.longitude;
 
-    if ( lat > 36 && lat < 37 && lon > -89 && lon < -86) {
-      console.log(event);
+    if (lat > coord[0][0] && lat < coord[1][0] && lon > coord[0][1] && lon < coord[1][1]) {
+      // console.log(event);
 
       io.emit("aprsPacket", { event });
 
       await insertAprsMessage(knex, event);
-
-
     }
   }
-
 });
 
 io.on("connection", (socket) => {
@@ -59,8 +66,14 @@ async function insertAprsMessage(knex, event) {
     const packet = event; // keep naming consistent
 
     // --- from + to callsigns ---
-    const fromId = await getOrCreateCallsign(knex, packet.from?.call, packet.from?.ssid);
-    const toId = packet.to ? await getOrCreateCallsign(knex, packet.to?.call, packet.to?.ssid) : null;
+    const fromId = await getOrCreateCallsign(
+      knex,
+      packet.from?.call,
+      packet.from?.ssid
+    );
+    const toId = packet.to
+      ? await getOrCreateCallsign(knex, packet.to?.call, packet.to?.ssid)
+      : null;
 
     // --- insert into aprs_messages ---
     let [msg] = await knex("aprs_messages")
@@ -74,7 +87,7 @@ async function insertAprsMessage(knex, event) {
         symbol_icon: packet.data?.symbolIcon || null,
         comment: packet.data?.comment || null,
         timestamp: packet.data?.timestamp || null,
-        msg_enabled: packet.data?.msgEnabled || false
+        msg_enabled: packet.data?.msgEnabled || false,
       })
       .returning("id");
 
@@ -88,17 +101,20 @@ async function insertAprsMessage(knex, event) {
         await knex("aprs_via").insert({
           message_id: messageId,
           callsign_id: hopId,
-          order: i
+          order: i,
         });
       }
     }
 
     // --- Course/speed ---
-    if (packet.data?.extension?.courseDeg || packet.data?.extension?.speedMPerS) {
+    if (
+      packet.data?.extension?.courseDeg ||
+      packet.data?.extension?.speedMPerS
+    ) {
       await knex("course_speed").insert({
         message_id: messageId,
         course_deg: packet.data.extension.courseDeg || null,
-        speed_mps: packet.data.extension.speedMPerS || null
+        speed_mps: packet.data.extension.speedMPerS || null,
       });
     }
 
@@ -113,7 +129,7 @@ async function insertAprsMessage(knex, event) {
         rain_since_midnight: packet.data.weather.rainSinceMidnight || null,
         humidity: packet.data.weather.humidity || null,
         pressure: packet.data.weather.pressure || null,
-        luminosity: packet.data.weather.luminosity || null
+        luminosity: packet.data.weather.luminosity || null,
       });
     }
 
@@ -124,21 +140,20 @@ async function insertAprsMessage(knex, event) {
         height_ft: packet.data.extension.heightFeet || null,
         gain_db: packet.data.extension.gaindB || null,
         directivity_deg: packet.data.extension.directivityDeg || null,
-        power_watts: packet.data.extension.powerWatts || null
+        power_watts: packet.data.extension.powerWatts || null,
       });
     }
 
-    console.log(`✅ Inserted APRS message ID ${messageId}`);
+    console.log(` Inserted APRS message ID ${messageId}`);
     return messageId;
-
   } catch (err) {
-    console.error("❌ Error inserting APRS message:", err);
+    console.error(" Error inserting APRS message:", err);
   }
 }
 
-
-
-httpServer.listen(port, () => console.log(`Example app listening at http://localhost:${port}`))
+httpServer.listen(port, () =>
+  console.log(`Example app listening at http://localhost:${port}`)
+);
 
 // APRSMessage {
 //   from: Callsign { ssid: '1', call: 'DM2DXG' },

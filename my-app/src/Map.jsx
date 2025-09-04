@@ -1,10 +1,10 @@
 import {useState, useRef} from 'react'
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMapEvents, Circle, LayerGroup, LayersControl, useMap} from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMapEvents, Circle, LayerGroup, LayersControl, useMap, Rectangle} from "react-leaflet";
 import "leaflet/dist/leaflet.css"
 import L from "leaflet";
 
 
-const Map = ({ info, center, setCenter, line, setLine, draw, circle, team, handleCenter, filter }) => {
+const Map = ({ info, center, setCenter, line, setLine, draw, circle, team, handleCenter, filter, bounds, setBounds, newArea }) => {
   const [messages, setMessages] = useState(false);
 
   function handleMessages() {
@@ -19,6 +19,15 @@ const Map = ({ info, center, setCenter, line, setLine, draw, circle, team, handl
         useMapEvents({
           click(e) {
             setLine(prev => [...prev, [e.latlng.lat, e.latlng.lng]]);
+          },
+        });
+        return null;
+  }
+
+    function BoundsHandler() {
+        useMapEvents({
+          click(e) {
+            setBounds(prev => [...prev, [e.latlng.lat, e.latlng.lng]]);
           },
         });
         return null;
@@ -46,6 +55,7 @@ const Map = ({ info, center, setCenter, line, setLine, draw, circle, team, handl
 
   const fillRedOptions = { fillColor: 'red' }
   const fillBlueOptions = { fillColor: 'blue' }
+
 
 
   return (
@@ -107,6 +117,8 @@ const Map = ({ info, center, setCenter, line, setLine, draw, circle, team, handl
             <Popup>{packet.info.event.from.call}</Popup>
           </Marker>
         ))}
+      {newArea && <Rectangle bounds={bounds} pathOptions={{ color: "black" }} />}
+        <BoundsHandler/>
         {draw && <Polyline positions={line} color="black" />}
         <ClickHandler />
           <div className="teamContainer">
