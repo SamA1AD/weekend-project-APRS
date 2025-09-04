@@ -148,7 +148,7 @@ function App() {
 
   return (
      <div className="app-layout">
-      <Map info={info} center={center} line={line} setLine={setLine} draw={draw} circle={circle} team={team} handleCenter={handleCenter} />
+      <Map info={info} center={center} setCenter={setCenter} line={line} setLine={setLine} draw={draw} circle={circle} team={team} handleCenter={handleCenter} filter={filter} />
 
       <div className="sidebar">
          <div>

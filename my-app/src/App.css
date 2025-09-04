@@ -66,8 +66,34 @@ html, body, #root {
   color: black;
 }
 
-.animate{
-  top: 10px;
+
+
+.messages{
+  display:flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 20px;
+  left: 260px;
+  background: rgba(0, 0, 0, 0.6);
+  max-height: 200px;
   color: white;
   z-index: 1000;
+  overflow-y: auto;
+  width:auto;
+}
+
+.messages > li:hover{
+  background-color: black;
+  color:white;
+}
+
+.message-title{
+  font-size: 16px;
+  position: sticky;
+  z-index: 1;
+  top: 2px;
+  color:black;
+  background-color:white;
+  font-weight: bold;
+  border-bottom: 1px solid #050505;
 }

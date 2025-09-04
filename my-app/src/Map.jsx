@@ -4,7 +4,16 @@ import "leaflet/dist/leaflet.css"
 import L from "leaflet";
 
 
-const Map = ({ info, center, line, setLine, draw, circle, team, handleCenter }) => {
+const Map = ({ info, center, setCenter, line, setLine, draw, circle, team, handleCenter, filter }) => {
+  const [messages, setMessages] = useState(false);
+
+  function handleMessages() {
+    if (messages) {
+      setMessages(false)
+    } else {
+      setMessages(true)
+    }
+  }
 
   function ClickHandler() {
         useMapEvents({
@@ -21,6 +30,14 @@ const Map = ({ info, center, line, setLine, draw, circle, team, handleCenter }) 
       map.setView(coords, map.getZoom(), { animate: true });
     }
     return null;
+   }
+
+  function handleSearch(call) {
+      for (let each of info) {
+      if (each.info.event.from.call == call) {
+        setCenter([each.info.event.data.latitude, each.info.event.data.longitude])
+      }
+    }
   }
 
 
@@ -101,7 +118,13 @@ const Map = ({ info, center, line, setLine, draw, circle, team, handleCenter }) 
             </li>
           ))}
             </ul>
-        </div>
+      </div>
+      <div className="messages" >
+          <h4 className='message-title' > {filter ? 'Team' : 'Global' }</h4>
+        { info.map(packet => (
+        <li onClick={()=>handleSearch(packet.info.event.from.call)} >{`${packet.info.event.from.call}-- ${packet.info.event.data.comment}`}</li>
+   ))}
+      </div>
       { center && <PanTo coords={center} /> }
       </MapContainer>
 
@@ -113,3 +136,25 @@ const Map = ({ info, center, line, setLine, draw, circle, team, handleCenter }) 
 export default Map
 
 
+
+
+
+// APRSMessage {
+//   from: Callsign { ssid: '1', call: 'DM2DXG' },
+//   to: Callsign { call: 'APMI03' },
+//   via: [
+//     Callsign { ssid: '2', call: 'WIDE2' },
+//     Callsign { call: 'qAR' },
+//     Callsign { call: 'DB0HBS' }
+//   ],
+//   raw: 'DM2DXG-1>APMI03,WIDE2-2,qAR,DB0HBS:@291505z5153.51N/01103.10E-PLXDigi U=18.2V." Digitest W02 ',
+//   data: Position {
+//     latitude: 51.89183333333333,
+//     longitude: 11.051666666666666,
+//     symbol: '/-',
+//     symbolIcon: 'Home',
+//     comment: 'PLXDigi U=18.2V." Digitest W02 ',
+//     timestamp: 2025-08-29T15:05:00.000Z,
+//     msgEnabled: true
+//   }
+// }
