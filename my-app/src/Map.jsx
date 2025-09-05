@@ -49,6 +49,14 @@ const Map = ({ info, center, setCenter, line, setLine, draw, circle, team, handl
     }
   }
 
+  const weatherIcon = new L.Icon({
+  iconUrl: "/weather.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
+
 
   // const animateRef = useRef(center)
 
@@ -106,17 +114,39 @@ const Map = ({ info, center, setCenter, line, setLine, draw, circle, team, handl
           </LayersControl.Overlay>
         </LayersControl>
 
-        {info.map((packet, index) => (
-          <Marker
-            key={index}
-            position={[
-              packet.info.event.data.latitude,
-              packet.info.event.data.longitude,
-            ]}
-          >
-            <Popup>{packet.info.event.from.call}</Popup>
-          </Marker>
-        ))}
+      {info.map((packet, index) => {
+        if (packet.info.event.data.weather) {
+          return (<Marker
+          icon={weatherIcon}
+          key={index}
+          position={[
+            packet.info.event.data.latitude,
+            packet.info.event.data.longitude,
+          ]}
+        >
+            <Popup>
+              temperature: {Math.floor((packet.info.event.data.weather.temperature* 9/5) + 32)}°F<br />
+              humidity: {packet.info.event.data.weather.humidity}<br />
+              wind gust: {packet.info.event.data.weather.windGust}<br />
+              rain in the hour: {packet.info.event.data.weather.rain1h}<br />
+              rain in the last day: {packet.info.event.data.weather.rain24h}
+
+                </Popup>
+        </Marker>)
+        } else {
+           return( <Marker
+          key={index}
+          position={[
+            packet.info.event.data.latitude,
+            packet.info.event.data.longitude,
+          ]}
+        >
+          <Popup>{packet.info.event.from.call}</Popup>
+        </Marker>)
+          }
+
+
+      })}
       {newArea && <Rectangle bounds={bounds} pathOptions={{ color: "black" }} />}
         <BoundsHandler/>
         {draw && <Polyline positions={line} color="black" />}
@@ -167,6 +197,28 @@ export default Map
 //     symbolIcon: 'Home',
 //     comment: 'PLXDigi U=18.2V." Digitest W02 ',
 //     timestamp: 2025-08-29T15:05:00.000Z,
+//     msgEnabled: true
+//   }
+// }
+
+//   data: Position {
+//     latitude: 37.213,
+//     longitude: -89.52933333333333,
+//     symbol: '/_',
+//     symbolIcon: 'WX Station',
+//     extension: CourseSpeed { courseDeg: 253, speedMPerS: 0 },
+//     weather: {
+//       windGust: 0,
+//       temperature: 18.333333333333332,
+//       rain1h: 0,
+//       rain24h: 0.762,
+//       rainSinceMidnight: 0.762,
+//       humidity: 96,
+//       pressure: 1011,
+//       luminosity: 0
+//     },
+//     comment: 'AmbientCWOP.com',
+//     timestamp: 2025-09-05T02:34:00.000Z,
 //     msgEnabled: true
 //   }
 // }

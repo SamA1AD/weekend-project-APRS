@@ -170,6 +170,11 @@ function App() {
     setCenter();
   }
 
+  function handleClearTeam() {
+    setTeam([]);
+    setFAprs([]);
+  }
+
   return (
     <div className="app-layout">
       <Map
@@ -233,7 +238,9 @@ function App() {
               </div>
               <div className="show-team" >
               <button onClick={handleResetCenter}>Unfocus</button>
-            <button onClick={handleFilter}>Show Team</button>
+          <button onClick={handleFilter}>Show Team</button>
+          <button onClick={() => setAprs([]) && setFAprs([])} >Clear</button>
+          <button onClick={handleClearTeam} >Clear Team</button>
             </div>
       </div>
     </div>
